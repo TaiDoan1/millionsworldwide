@@ -4,7 +4,6 @@ import type { Product } from "../../data/products";
 import { formatPrice } from "../../lib/format";
 
 const FEATURED_IDS = ["set-hoodie-black", "tee-millions", "jeans-wide", "set-jeans-signature"];
-const FEATURED_ASPECTS = ["aspect-[4/5]", "aspect-square", "aspect-[2/3]", "aspect-[4/5]"];
 const FEATURED_OFFSETS = ["md:pb-16", "md:pb-40", "", "md:pb-20"];
 
 /** NEW ARRIVALS — featured pieces, data-driven from the catalog. */
@@ -26,7 +25,7 @@ export default function ArrivalsSection({ products }: { products: Product[] }) {
         {featured.map((p, i) => (
           <Link key={p.id} href="/trangchu" className={`group col-span-1 ${FEATURED_OFFSETS[i] ?? ""}`}>
             <div
-              className={`relative mb-4 overflow-hidden rounded-[12px] bg-[#F6F6F6] ${FEATURED_ASPECTS[i] ?? "aspect-[2/3]"}`}
+              className="relative mb-4 aspect-[2/3] overflow-hidden rounded-[12px] bg-[#F6F6F6]"
             >
               <Image
                 src={p.images[0]}
