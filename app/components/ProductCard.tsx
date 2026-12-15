@@ -105,7 +105,7 @@ export default function ProductCard({
         <div
           className={`transition-opacity duration-700 ${EASE} min-[820px]:group-hover:opacity-0`}
         >
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-3 max-[819px]:flex-col max-[819px]:gap-1">
             <Link
               href={`/trangchu/${product.id}`}
               className="min-[820px]:pointer-events-auto"
@@ -121,7 +121,7 @@ export default function ProductCard({
               </h3>
             </Link>
             <span
-              className={`whitespace-nowrap font-bold text-black max-[819px]:text-[clamp(0.75rem,3.2vw,1rem)] ${
+              className={`whitespace-nowrap font-bold text-black max-[819px]:text-[clamp(0.6875rem,2.9vw,0.875rem)] ${
                 cols === 3
                   ? "min-[820px]:text-[max(1rem,1.25vw)]"
                   : "min-[820px]:text-[clamp(0.75rem,1.25vw,1.375rem)]"

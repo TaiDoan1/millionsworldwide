@@ -39,7 +39,7 @@ export default function ArrivalsSection({ products }: { products: Product[] }) {
                 className="object-cover transition-transform duration-700 [transition-timing-function:cubic-bezier(0.76,0,0.24,1)] group-hover:scale-105"
               />
             </div>
-            <div className="flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider">
+            <div className="flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider max-md:flex-col max-md:gap-0.5">
               <span>{p.name}</span>
               <span className="whitespace-nowrap">{formatProductPrice(p.name, p.price, lang)}</span>
             </div>
