@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { findOrder, type Order } from "../actions/orders";
+import { formatDisplayPrice, usdForProduct } from "../lib/format";
 import { useLanguage } from "../lib/i18n";
 
 const STATUS_KEYS: Record<Order["status"], string> = {
@@ -12,10 +13,6 @@ const STATUS_KEYS: Record<Order["status"], string> = {
   cancelled: "status.cancelled",
 };
 
-function formatPrice(n: number) {
-  return `${(n * 1000).toLocaleString("en-US")}₫`;
-}
-
 type Result = Awaited<ReturnType<typeof findOrder>>;
 
 export default function TrackOrderForm() {
@@ -24,7 +21,7 @@ export default function TrackOrderForm() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [searched, setSearched] = useState(false);
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,13 +82,24 @@ export default function TrackOrderForm() {
                 <span className="uppercase">
                   {i.name}{i.size ? ` · Size ${i.size}` : ""}{i.color ? ` · ${t("cart.color", { color: i.color })}` : ""} × {i.qty}
                 </span>
-                <span>{formatPrice(i.price * i.qty)}</span>
+                <span>{formatDisplayPrice(
+                  i.price * i.qty,
+                  usdForProduct(i.name, i.price) * i.qty,
+                  lang,
+                )}</span>
               </li>
             ))}
           </ul>
           <div className="mt-3 flex justify-between border-t border-neutral-200 pt-3 text-sm font-bold text-black">
             <span>{t("track.total")}</span>
-            <span>{formatPrice(result.order.total)}</span>
+            <span>{formatDisplayPrice(
+              result.order.total,
+              result.order.items.reduce(
+                (sum, i) => sum + usdForProduct(i.name, i.price) * i.qty,
+                0,
+              ),
+              lang,
+            )}</span>
           </div>
           <p className="mt-2 text-xs text-neutral-400">
             {t("track.payment")} {result.order.payment === "cod" ? t("track.cod") : t("track.transfer")}

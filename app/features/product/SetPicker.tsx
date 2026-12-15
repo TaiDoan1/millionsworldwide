@@ -8,7 +8,12 @@ import {
   type ProductColor,
 } from "../../data/products";
 import { useCart } from "../../components/CartContext";
-import { formatPrice } from "../../lib/format";
+import {
+  formatDisplayPrice,
+  formatPrice,
+  usdForSetPiece,
+  usdForVndThousands,
+} from "../../lib/format";
 import { useLanguage } from "../../lib/i18n";
 import { EASE, TAG_BY_CATEGORY } from "./constants";
 import {
@@ -57,7 +62,7 @@ export default function SetPicker({
   /** Called whenever the selection changes, with the photos the gallery should show. */
   onGalleryImages?: (images: string[]) => void;
 }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const { add, openCart } = useCart();
   const rows = resolveRows(product, catalog);
   // Default: nothing picked — the customer chooses first.
@@ -83,6 +88,21 @@ export default function SetPicker({
     .filter((r) => !rowSoldOut(r, product))
     .reduce((s, r) => s + r.price, 0);
   const fullSetSaves = buyableTotal - product.price;
+  // Exact USD amounts from the owner's table for this set's pieces;
+  // totals sum those amounts so the picker, cart and checkout agree.
+  const rowUsd = rows.map((row, i) =>
+    usdForSetPiece(product.id, rowName(row), i, row.price),
+  );
+  const selectedUsd = selectedRows.reduce(
+    (sum, r) => sum + rowUsd[rows.indexOf(r)],
+    0,
+  );
+  const buyableUsd = rows.reduce(
+    (sum, r, i) => (rowSoldOut(r, product) ? sum : sum + rowUsd[i]),
+    0,
+  );
+  const fullUsd = usdForVndThousands(product.price);
+  const totalUsd = isFullSet ? fullUsd : selectedUsd;
   const setSizes = sizeOptionsFor(product);
   const setColors = colorOptionsFor(product);
 
@@ -255,10 +275,10 @@ export default function SetPicker({
       <p className="mt-3 text-xl font-bold">
         {allSelected && product.compareAt && (
           <span className="mr-2 font-medium text-neutral-400 line-through">
-            {formatPrice(product.compareAt)}
+            {formatPrice(product.compareAt, lang)}
           </span>
         )}
-        {formatPrice(total)}
+        {formatDisplayPrice(total, totalUsd, lang)}
       </p>
       {product.preOrder && (
         <p className="mt-2 inline-block bg-[#666] px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
@@ -273,7 +293,7 @@ export default function SetPicker({
         </p>
         <p className="mt-1 text-sm text-[#67645e]">{t("picker.hint")}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {rows.map((row) => {
+          {rows.map((row, rowIndex) => {
             const key = rowKey(row);
             const active = selected.includes(key);
             const soldOut = rowSoldOut(row, product);
@@ -293,7 +313,9 @@ export default function SetPicker({
                 }`}
               >
                 <span className="uppercase">{rowName(row)}</span>
-                <span className="ml-2 font-bold">{formatPrice(row.price)}</span>
+                <span className="ml-2 font-bold">
+                  {formatDisplayPrice(row.price, rowUsd[rowIndex], lang)}
+                </span>
                 {soldOut ? t("buy.soldOutSuffix") : ""}
               </button>
             );
@@ -302,18 +324,28 @@ export default function SetPicker({
         <p className="mt-3 text-sm leading-relaxed text-[#67645e]">
           {isFullSet ? (
             fullSetSaves > 0 ? (
-              t("picker.save", { saves: formatPrice(fullSetSaves) })
+              t("picker.save", {
+                saves: formatDisplayPrice(
+                  fullSetSaves,
+                  buyableUsd - fullUsd,
+                  lang,
+                ),
+              })
             ) : (
-              t("pieces.summary", { total: formatPrice(buyableTotal) })
+              t("pieces.summary", {
+                total: formatDisplayPrice(buyableTotal, buyableUsd, lang),
+              })
             )
           ) : (
             <>
-              {t("pieces.summary", { total: formatPrice(pieceTotal) })}
+              {t("pieces.summary", {
+                total: formatDisplayPrice(pieceTotal, selectedUsd, lang),
+              })}
               {saves > 0 && (
                 <>
                   {t("pieces.save", {
-                    price: formatPrice(product.price),
-                    saves: formatPrice(saves),
+                    price: formatPrice(product.price, lang),
+                    saves: formatDisplayPrice(saves, selectedUsd - fullUsd, lang),
                   })}
                 </>
               )}

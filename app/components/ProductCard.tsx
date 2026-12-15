@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "../data/products";
-import { formatPrice } from "../lib/format";
+import { formatPrice, formatProductPrice } from "../lib/format";
 import { useLanguage } from "../lib/i18n";
 
 // Re-exported so existing imports keep working; new code imports from lib/format.
@@ -39,7 +39,7 @@ export default function ProductCard({
   product: Product;
   cols?: 2 | 3;
 }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const firstImage = product.images[0];
   const hoverImage = product.images[1] ?? product.images[0];
   const tag = TAG_BY_CATEGORY[product.category] ?? product.category;
@@ -129,10 +129,10 @@ export default function ProductCard({
             >
               {product.compareAt && (
                 <span className="mr-2 font-medium text-neutral-400 line-through">
-                  {formatPrice(product.compareAt)}
+                  {formatPrice(product.compareAt, lang)}
                 </span>
               )}
-              {formatPrice(product.price)}
+              {formatProductPrice(product.name, product.price, lang)}
             </span>
           </div>
           <p className="mt-1 text-base text-[#67645e] max-[819px]:hidden">

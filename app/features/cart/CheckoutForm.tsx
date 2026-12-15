@@ -1,4 +1,4 @@
-import { formatPrice } from "../../lib/format";
+import { formatDisplayPrice } from "../../lib/format";
 import { useLanguage } from "../../lib/i18n";
 
 export type CheckoutFormValues = {
@@ -17,6 +17,7 @@ export default function CheckoutForm({
   submitting,
   error,
   subtotal,
+  usdSubtotal,
   onSubmit,
 }: {
   values: CheckoutFormValues;
@@ -26,9 +27,10 @@ export default function CheckoutForm({
   submitting: boolean;
   error: string;
   subtotal: number;
+  usdSubtotal: number;
   onSubmit: (e: React.FormEvent) => void;
 }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const inputClass =
     "h-11 w-full rounded-lg border border-neutral-300 px-3 text-sm text-black outline-none placeholder:text-neutral-400 focus:border-black";
   return (
@@ -106,7 +108,7 @@ export default function CheckoutForm({
         disabled={submitting}
         className="h-[50px] w-full rounded-full bg-black text-sm font-semibold uppercase tracking-wider text-white disabled:opacity-50"
       >
-        {submitting ? t("checkout.submitting") : t("checkout.place", { total: formatPrice(subtotal) })}
+        {submitting ? t("checkout.submitting") : t("checkout.place", { total: formatDisplayPrice(subtotal, usdSubtotal, lang) })}
       </button>
     </form>
   );

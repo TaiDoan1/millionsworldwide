@@ -5,7 +5,7 @@ import {
   sizeOptionsFor,
   type Product,
 } from "../../data/products";
-import { formatPrice } from "../../lib/format";
+import { formatPrice, formatProductPrice } from "../../lib/format";
 import { useLanguage } from "../../lib/i18n";
 import { EASE, TAG_BY_CATEGORY } from "./constants";
 
@@ -32,7 +32,7 @@ export default function BuyBox({
     !product.soldOut &&
     (!sizeRequired || !!selectedSize) &&
     (!colorRequired || !!selectedColor);
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   const pickColor = (label: string) => {
     setSelectedColor(label);
@@ -49,10 +49,10 @@ export default function BuyBox({
       <p className="mt-3 text-xl font-bold">
         {product.compareAt && (
           <span className="mr-2 font-medium text-neutral-400 line-through">
-            {formatPrice(product.compareAt)}
+            {formatPrice(product.compareAt, lang)}
           </span>
         )}
-        {formatPrice(product.price)}
+        {formatProductPrice(product.name, product.price, lang)}
       </p>
       {product.preOrder && (
         <p className="mt-2 inline-block bg-[#666] px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">

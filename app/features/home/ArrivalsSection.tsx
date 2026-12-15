@@ -1,13 +1,17 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "../../data/products";
-import { formatPrice } from "../../lib/format";
+import { formatProductPrice } from "../../lib/format";
+import { useLanguage } from "../../lib/i18n";
 
 const FEATURED_IDS = ["set-hoodie-black", "tee-millions", "jeans-wide", "set-jeans-signature"];
 const FEATURED_OFFSETS = ["md:pb-16", "md:pb-40", "", "md:pb-20"];
 
 /** NEW ARRIVALS — featured pieces, data-driven from the catalog. */
 export default function ArrivalsSection({ products }: { products: Product[] }) {
+  const { lang } = useLanguage();
   const featured = FEATURED_IDS.flatMap((id) => {
     const p = products.find((x) => x.id === id);
     return p ? [p] : [];
@@ -37,7 +41,7 @@ export default function ArrivalsSection({ products }: { products: Product[] }) {
             </div>
             <div className="flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider">
               <span>{p.name}</span>
-              <span className="whitespace-nowrap">{formatPrice(p.price)}</span>
+              <span className="whitespace-nowrap">{formatProductPrice(p.name, p.price, lang)}</span>
             </div>
           </Link>
         ))}

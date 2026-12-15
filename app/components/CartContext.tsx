@@ -11,9 +11,12 @@ import {
 } from "react";
 import type { Product } from "../data/products";
 import { findPiece, isLinkedPiece, pieceToProduct } from "../data/products";
+import { usdForProduct, usdForSetPiece } from "../lib/format";
 
 export type CartLine = {
   product: Product;
+  /** Exact USD display amount for one unit (owner's table). */
+  usdUnitPrice: number;
   qty: number;
   size?: string;
   color?: string;
@@ -24,6 +27,8 @@ type CartContextValue = {
   count: number;
   /** Subtotal in thousands of VND (prices in products.ts are stored that way) */
   subtotal: number;
+  /** Subtotal in USD display amounts, summed from exact unit amounts. */
+  usdSubtotal: number;
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
@@ -37,6 +42,7 @@ const CartContext = createContext<CartContextValue>({
   lines: [],
   count: 0,
   subtotal: 0,
+  usdSubtotal: 0,
   isOpen: false,
   openCart: () => {},
   closeCart: () => {},
@@ -173,13 +179,31 @@ export function CartProvider({
       .map(([key, qty]): CartLine | null => {
         const [id, size, color] = key.split("::");
         const product = products.find((p) => p.id === id);
-        if (product)
+        if (product) {
+          // A set piece keeps its exact USD amount from the owner's
+          // table; anything else converts from its VND price.
+          const found = findPiece(products, id);
+          let usdUnitPrice = usdForProduct(product.name, product.price);
+          if (found) {
+            const pieces = found.set.pieces ?? [];
+            const pieceIndex = pieces.findIndex((pc) =>
+              isLinkedPiece(pc) ? pc.productId === id : pc.id === id,
+            );
+            usdUnitPrice = usdForSetPiece(
+              found.set.id,
+              product.name,
+              pieceIndex,
+              product.price,
+            );
+          }
           return {
             product,
+            usdUnitPrice,
             qty,
             size: size || undefined,
             color: color || undefined,
           };
+        }
         // A "giá lẻ" line: the id is a legacy piece of a set, shown with
         // the set's name/images and priced from the piece itself.
         // (A linked piece's id IS its product id, found above.)
@@ -187,8 +211,18 @@ export function CartProvider({
         if (!found) return null;
         const pieceProduct = pieceToProduct(found.set, found.piece, products);
         if (!pieceProduct) return null;
+        const pieces = found.set.pieces ?? [];
+        const pieceIndex = pieces.findIndex((pc) =>
+          isLinkedPiece(pc) ? pc.productId === id : pc.id === id,
+        );
         return {
           product: pieceProduct,
+          usdUnitPrice: usdForSetPiece(
+            found.set.id,
+            pieceProduct.name,
+            pieceIndex,
+            pieceProduct.price,
+          ),
           qty,
           size: size || undefined,
           color: color || undefined,
@@ -199,6 +233,7 @@ export function CartProvider({
       lines,
       count: lines.reduce((s, l) => s + l.qty, 0),
       subtotal: lines.reduce((s, l) => s + l.product.price * l.qty, 0),
+      usdSubtotal: lines.reduce((s, l) => s + l.usdUnitPrice * l.qty, 0),
       isOpen,
       openCart: () => setIsOpen(true),
       closeCart: () => setIsOpen(false),

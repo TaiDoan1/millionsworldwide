@@ -7,10 +7,15 @@ import {
   type Product,
 } from "../../data/products";
 import { useCart } from "../../components/CartContext";
-import { formatPrice } from "../../lib/format";
+import {
+  formatDisplayPrice,
+  formatPrice,
+  usdForSetPiece,
+  usdForVndThousands,
+} from "../../lib/format";
 import { useLanguage } from "../../lib/i18n";
 import { EASE } from "./constants";
-import { resolveRows, type PieceRow } from "./piece-rows";
+import { resolveRows, rowName, type PieceRow } from "./piece-rows";
 
 /**
  * "Mua lẻ từng món" on a set's detail page: each piece is a link to a
@@ -28,12 +33,16 @@ export default function PieceBuyList({
   product: Product;
   catalog: Product[];
 }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const rows = resolveRows(product, catalog);
   if (rows.length === 0) return null;
 
   const pieceTotal = rows.reduce((s, r) => s + r.price, 0);
   const saves = pieceTotal - product.price;
+  const rowUsd = rows.map((row, i) =>
+    usdForSetPiece(product.id, rowName(row), i, row.price),
+  );
+  const pieceTotalUsd = rowUsd.reduce((s, v) => s + v, 0);
 
   return (
     <div className="mt-8 border-t border-neutral-200 pt-6">
@@ -41,23 +50,29 @@ export default function PieceBuyList({
         {t("pieces.title")}
       </p>
       <p className="mt-1 text-sm leading-relaxed text-[#67645e]">
-        {t("pieces.summary", { total: formatPrice(pieceTotal) })}
+        {t("pieces.summary", {
+          total: formatDisplayPrice(pieceTotal, pieceTotalUsd, lang),
+        })}
         {saves > 0 && (
           <>
             {t("pieces.save", {
-              price: formatPrice(product.price),
-              saves: formatPrice(saves),
+              price: formatPrice(product.price, lang),
+              saves: formatDisplayPrice(
+              saves,
+              pieceTotalUsd - usdForVndThousands(product.price),
+              lang,
+            ),
             })}
           </>
         )}
         .
       </p>
       <div className="mt-4 flex flex-col gap-3">
-        {rows.map((row) =>
+        {rows.map((row, i) =>
           row.kind === "linked" ? (
-            <LinkedRow key={row.product.id} linked={row.product} />
+            <LinkedRow key={row.product.id} linked={row.product} usd={rowUsd[i]} />
           ) : (
-            <LegacyRow key={row.id} set={product} row={row} />
+            <LegacyRow key={row.id} set={product} row={row} usd={rowUsd[i]} />
           ),
         )}
       </div>
@@ -65,9 +80,9 @@ export default function PieceBuyList({
   );
 }
 
-function LinkedRow({ linked }: { linked: Product }) {
+function LinkedRow({ linked, usd }: { linked: Product; usd: number }) {
   const { add } = useCart();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const sizes = sizeOptionsFor(linked);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(
     undefined,
@@ -100,7 +115,9 @@ function LinkedRow({ linked }: { linked: Product }) {
         >
           {linked.name}
         </Link>
-        <p className="mt-0.5 text-sm font-bold">{formatPrice(linked.price)}</p>
+        <p className="mt-0.5 text-sm font-bold">
+          {formatDisplayPrice(linked.price, usd, lang)}
+        </p>
       </div>
       {sizes.length > 0 && (
         <select
@@ -136,12 +153,14 @@ function LinkedRow({ linked }: { linked: Product }) {
 function LegacyRow({
   set,
   row,
+  usd,
 }: {
   set: Product;
   row: Extract<PieceRow, { kind: "legacy" }>;
+  usd: number;
 }) {
   const { add } = useCart();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const sizes = sizeOptionsFor(set);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(
     undefined,
@@ -160,7 +179,9 @@ function LegacyRow({
     <div className="flex flex-wrap items-center gap-3 rounded-[12px] bg-[#f5f5f5] p-4">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold uppercase">{row.name}</p>
-        <p className="mt-0.5 text-sm font-bold">{formatPrice(row.price)}</p>
+        <p className="mt-0.5 text-sm font-bold">
+          {formatDisplayPrice(row.price, usd, lang)}
+        </p>
       </div>
       {sizes.length > 0 && (
         <select

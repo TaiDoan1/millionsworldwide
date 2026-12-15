@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { CartLine } from "../../components/CartContext";
-import { formatPrice } from "../../lib/format";
+import { formatDisplayPrice } from "../../lib/format";
 import { useLanguage } from "../../lib/i18n";
 
 /** Cart item rows with quantity steppers and per-line totals. */
@@ -13,10 +13,10 @@ export default function CartLines({
   onQty: (id: string, qty: number, size?: string, color?: string) => void;
   onRemove: (id: string, size?: string, color?: string) => void;
 }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   return (
     <>
-      {lines.map(({ product, qty, size, color }) => (
+      {lines.map(({ product, usdUnitPrice, qty, size, color }) => (
         <div key={`${product.id}::${size ?? ""}::${color ?? ""}`} className="flex gap-4 border-b border-neutral-100 py-4">
           <div className="relative h-24 w-[72px] shrink-0 overflow-hidden rounded-[12px] bg-neutral-100">
             <Image
@@ -42,7 +42,7 @@ export default function CartLines({
               </button>
             </div>
             <p className="mt-0.5 text-sm text-neutral-500">
-              {formatPrice(product.price)}
+              {formatDisplayPrice(product.price, usdUnitPrice, lang)}
               {size ? ` · Size ${size}` : ""}
               {color ? ` · ${t("cart.color", { color })}` : ""}
             </p>
@@ -67,7 +67,7 @@ export default function CartLines({
                 </button>
               </div>
               <p className="text-sm font-bold text-black">
-                {formatPrice(product.price * qty)}
+                {formatDisplayPrice(product.price * qty, usdUnitPrice * qty, lang)}
               </p>
             </div>
           </div>

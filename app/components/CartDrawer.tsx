@@ -22,7 +22,8 @@ const EMPTY_FORM: CheckoutFormValues = {
  * features/cart so this file stays thin.
  */
 export default function CartDrawer() {
-  const { lines, count, subtotal, isOpen, closeCart, setQty, remove, clear } = useCart();
+  const { lines, count, subtotal, usdSubtotal, isOpen, closeCart, setQty, remove, clear } =
+    useCart();
   const { t } = useLanguage();
   const [form, setForm] = useState<CheckoutFormValues>(EMPTY_FORM);
   const [payment, setPayment] = useState<"cod" | "transfer">("cod");
@@ -113,7 +114,7 @@ export default function CartDrawer() {
         ) : (
           <div className="flex-1 overflow-y-auto px-6 py-4">
             <CartLines lines={lines} onQty={setQty} onRemove={remove} />
-            <OrderSummary subtotal={subtotal} />
+            <OrderSummary subtotal={subtotal} usdSubtotal={usdSubtotal} />
             <CheckoutForm
               values={form}
               onChange={setField}
@@ -122,6 +123,7 @@ export default function CartDrawer() {
               submitting={submitting}
               error={error}
               subtotal={subtotal}
+              usdSubtotal={usdSubtotal}
               onSubmit={handleSubmit}
             />
           </div>
