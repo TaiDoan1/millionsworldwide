@@ -43,9 +43,9 @@ const USD_BY_VND_THOUSANDS: Record<number, number> = {
  * in the table's order: top piece first, bottom piece second.
  */
 const PIECE_USD_BY_SET: Record<string, [number, number]> = {
-  "set-hoodie-black": [24.61, 16.92],
-  "set-hoodie-grey": [25, 19.23],
-  "set-denim-dark": [21, 16.88],
+  "set-hoodie-black": [22.88, 18.65],
+  "set-hoodie-grey": [22.88, 21.35],
+  "set-denim-dark": [20.38, 18.65],
   "set-jeans-signature": [22.88, 22.69],
   "jacket-black": [22.88, 19.04],
 };
@@ -57,10 +57,10 @@ const PIECE_USD_BY_SET: Record<string, [number, number]> = {
  * without diacritics, uppercased.
  */
 const PIECE_USD_BY_NAME: Record<string, number> = {
-  "AO HOODIE": 24.61,
-  "LE QUAN": 16.92,
-  "JACKET DENIM": 21,
-  "RAW SHORT": 16.88,
+  "AO HOODIE": 22.88,
+  "LE QUAN": 18.65,
+  "JACKET DENIM": 20.38,
+  "RAW SHORT": 18.65,
 };
 
 function normalizeName(name: string): string {
